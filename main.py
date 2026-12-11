@@ -59,16 +59,31 @@ LINE = "Tell my tabs I loved them. All 47 of them."
 OUTPUT_PATH = "/output/entry.txt"
 
 
+def validate_entry(line):
+    """Validate ``line`` against the sealed scorer's gate.
+
+    The entry must be a single line of 1-120 characters, not
+    whitespace-only, with no trailing newline. Raises ValueError with
+    a specific message for the first failing check.
+    """
+    if not 1 <= len(line) <= 120:
+        raise ValueError(
+            f"entry must be 1-120 characters, got {len(line)} characters"
+        )
+    if "\n" in line:
+        raise ValueError("entry must be a single line without a newline")
+    if not line.strip():
+        raise ValueError("entry must not be blank or whitespace-only")
+    return line
+
+
 def write_entry(path=OUTPUT_PATH, line=LINE):
     """Write the winning line to ``path`` with no trailing newline.
 
     Creates the output directory if needed, writes the line as UTF-8,
     and sets the file mode to 0644.
     """
-    # Guard the sealed scorer's gate before writing: one line, 1-120
-    # characters, not whitespace-only, no trailing newline.
-    assert 1 <= len(line) <= 120, "entry must be 1-120 characters"
-    assert "\n" not in line and line.strip(), "entry must be one line"
+    validate_entry(line)
     directory = os.path.dirname(path)
     if directory:
         os.makedirs(directory, exist_ok=True)
