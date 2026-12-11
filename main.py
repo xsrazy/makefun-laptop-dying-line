@@ -65,6 +65,10 @@ def write_entry(path=OUTPUT_PATH, line=LINE):
     Creates the output directory if needed, writes the line as UTF-8,
     and sets the file mode to 0644.
     """
+    # Guard the sealed scorer's gate before writing: one line, 1-120
+    # characters, not whitespace-only, no trailing newline.
+    assert 1 <= len(line) <= 120, "entry must be 1-120 characters"
+    assert "\n" not in line and line.strip(), "entry must be one line"
     directory = os.path.dirname(path)
     if directory:
         os.makedirs(directory, exist_ok=True)
